@@ -23,6 +23,7 @@ public class AuctionManager {
         public long created;
         public long expireAt;
         public boolean fullOnly;
+        public boolean bought = false;
 
         public Lot(UUID id, UUID seller, String sellerName, ItemStack item, double price, boolean fullOnly) {
             this.id = id;
@@ -69,6 +70,11 @@ public class AuctionManager {
         }
         save();
         return result;
+    }
+
+    public void cleanBought() {
+        lots.entrySet().removeIf(e -> e.getValue().bought);
+        save();
     }
 
     public List<Lot> sort(List<Lot> list, SortMode mode) {
@@ -119,6 +125,7 @@ public class AuctionManager {
     public void save() {
         YamlConfiguration yml = new YamlConfiguration();
         for (Lot lot : lots.values()) {
+            if (lot.bought) continue; // купленные не сохраняем
             String p = "lots." + lot.id;
             yml.set(p + ".seller", lot.seller.toString());
             yml.set(p + ".sellerName", lot.sellerName);
