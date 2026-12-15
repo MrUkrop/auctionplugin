@@ -110,6 +110,9 @@ public class AuctionPlugin extends JavaPlugin implements Listener, TabExecutor {
             }
         }
 
+        // При открытии главного аукциона очищаем ранее купленные лоты
+        manager.cleanBought();
+
         AuctionGui.Filter none = AuctionGui.Filter.none();
         filters.put(p.getUniqueId(), none);
         pages.put(p.getUniqueId(), 1);
@@ -175,6 +178,8 @@ public class AuctionPlugin extends JavaPlugin implements Listener, TabExecutor {
             if (index >= active.size()) return;
 
             AuctionManager.Lot lot = active.get(index);
+            if (lot.bought) return; // уже куплен, ничего не делаем
+
             if (lot.seller.equals(p.getUniqueId())) {
                 p.sendMessage(color("&cЭто ваш лот."));
                 return;
@@ -206,7 +211,8 @@ public class AuctionPlugin extends JavaPlugin implements Listener, TabExecutor {
 
             if (amountToBuy >= lot.item.getAmount()) {
                 p.getInventory().addItem(lot.item.clone());
-                manager.remove(lot.id);
+                lot.bought = true; // помечаем купленным, барьер отрисуется
+                manager.save();
             } else {
                 ItemStack one = lot.item.clone();
                 one.setAmount(1);
@@ -223,6 +229,7 @@ public class AuctionPlugin extends JavaPlugin implements Listener, TabExecutor {
         switch (raw) {
             case 45 -> AuctionGui.openMyLots(p, manager);
             case 46 -> {
+                manager.cleanBought();
                 int page = pages.getOrDefault(p.getUniqueId(), 1);
                 AuctionGui.Filter filter = filters.getOrDefault(p.getUniqueId(), AuctionGui.Filter.none());
                 AuctionGui.open(p, manager, sortOf(p), page, filter);
