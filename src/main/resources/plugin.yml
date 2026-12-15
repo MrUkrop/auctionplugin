@@ -1,0 +1,10 @@
+name: AuctionPlugin
+version: 1.0.0
+main: ru.example.auction.AuctionPlugin
+api-version: '1.21'
+softdepend: [ Vault, LuckPerms ]
+commands:
+  ah:
+    description: Аукцион
+    usage: /ah [sell <цена> [full] | search <название> | player <ник>]
+    aliases: [ auction, auctionhouse ]
