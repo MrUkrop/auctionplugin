@@ -60,12 +60,17 @@ public class AuctionGui {
         String title = color("&8Аукцион (" + page + "/" + pages + ")");
         Inventory inv = Bukkit.createInventory(null, 54, title);
 
-        ItemStack barrier = boughtBarrier();
-        for (int i = 0; i < PER_PAGE; i++) inv.setItem(i, barrier);
+        // Пустые слоты не заполняем — они остаются пустыми.
 
         int start = (page - 1) * PER_PAGE;
         for (int i = 0; i < PER_PAGE && start + i < active.size(); i++) {
             AuctionManager.Lot lot = active.get(start + i);
+
+            if (lot.bought) {
+                inv.setItem(i, boughtBarrier());
+                continue;
+            }
+
             ItemStack display = lot.item.clone();
             ItemMeta meta = display.getItemMeta();
             if (meta == null) meta = Bukkit.getItemFactory().getItemMeta(display.getType());
@@ -129,9 +134,7 @@ public class AuctionGui {
         String title = color("&8Истекшие товары (" + items.size() + ")");
         Inventory inv = Bukkit.createInventory(null, 54, title);
 
-        ItemStack barrier = boughtBarrier();
-        for (int i = 0; i < 54; i++) inv.setItem(i, barrier);
-
+        // Пустые слоты не заполняем.
         for (int i = 0; i < Math.min(45, items.size()); i++) inv.setItem(i, items.get(i));
 
         inv.setItem(48, makeItem(Material.GRAY_DYE, color("&7Назад"), List.of(color("&7Вернуться в аукцион"))));
@@ -143,9 +146,6 @@ public class AuctionGui {
         List<AuctionManager.Lot> lots = mgr.getBySeller(p.getUniqueId());
         String title = color("&8Товары на продаже (" + lots.size() + ")");
         Inventory inv = Bukkit.createInventory(null, 54, title);
-
-        ItemStack barrier = boughtBarrier();
-        for (int i = 0; i < 54; i++) inv.setItem(i, barrier);
 
         for (int i = 0; i < Math.min(45, lots.size()); i++) {
             AuctionManager.Lot lot = lots.get(i);
